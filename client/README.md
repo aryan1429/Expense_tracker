@@ -1,70 +1,76 @@
-# Getting Started with Create React App
+# Expense Tracker: client
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A React 19 app built with Create React App 5. It talks to the Express API in
+`../server` through `REACT_APP_API_URL`.
 
-## Available Scripts
+## Scripts
 
-In the project directory, you can run:
+```bash
+npm start          # dev server on :3000
+npm test           # unit tests for the data layer (stats, exports, guest import)
+npm run build      # production build (CI=true treats lint warnings as errors)
+```
 
-### `npm start`
+## Environment
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+| Variable | Purpose |
+| --- | --- |
+| `REACT_APP_API_URL` | API origin, for example `https://<service>.onrender.com`. A value ending in `/api/expenses` is also accepted. |
+| `REACT_APP_CLIENT_URL` | Optional extra trusted origin for the Google OAuth popup message. |
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Structure
 
-### `npm test`
+```
+src/
+  App.js                    providers + routing between auth / guest / account
+  context/                  AuthContext, GuestContext, ServerStatusContext (warm-up ping)
+  hooks/                    useExpenses (one API for guest + account), useTheme, useCssVars
+  lib/                      api, guestStore, stats, exporters, format, categories, storage
+  components/
+    auth/                   AuthScreen, GoogleAuth
+    layout/                 AppHeader, GuestBanner
+    dashboard/              Toolbar, Telemetry, ExportMenu, GuestImport, ColdStartPanel
+    charts/                 CategoryBreakdown, SpendTimeline
+    expenses/               ExpenseList, ExpenseForm
+    report/                 PrintReport (print-only)
+    ui/                     Button, Modal, Icon, Feedback (Skeleton, StatusPill, Toast, StateBlock)
+  styles/                   tokens.css, base.css, app.css, print.css
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+[DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) covers the tokens and UI rules.
 
-### `npm run build`
+## Features
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+- **Guest mode:** "Try as guest" on the sign-in screen runs the whole app on
+  localStorage (`et.guest.v1`). It starts with a demo dataset labelled "Demo",
+  which you can reset at any time.
+- **Guest → account sync:** after you sign in, the app offers to import any
+  guest entries you created. It POSTs them one by one through
+  `/api/expenses/add`, skips entries the account already has (it compares
+  description, amount and category), shows progress, then clears the guest
+  store. Entries that fail stay in the guest store for a later retry.
+- **Export:** CSV (guarded against formula injection), JSON (includes totals
+  and filter metadata), and a printable monthly report (`window.print()` with
+  print CSS). Every export uses the current filters and works in both modes.
+- **Cold start:** an unauthenticated ping (`/api/test-direct`) runs on load to
+  wake the Render free-tier instance. While it wakes, the UI shows a "Waking up
+  server…" state with an elapsed timer and a retry button. When the API comes
+  back, data loads automatically. A sleeping API no longer signs you out: the
+  session falls back to the cached profile.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## API contract (unchanged)
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+| Method | Path | Body / result |
+| --- | --- | --- |
+| POST | `/api/auth/register` | `{ username, email, password }` → `{ token, user }` |
+| POST | `/api/auth/login` | `{ email, password }` → `{ token, user }` |
+| GET | `/api/auth/me` | → `{ user }` |
+| GET | `/api/auth/google` | OAuth popup; posts `{ token, user }` to the opener |
+| GET | `/api/expenses` | → `Expense[]`, newest first |
+| POST | `/api/expenses/add` | `{ description, amount, category }` |
+| DELETE | `/api/expenses/:id` | |
+| GET | `/api/test-direct` | Health / warm-up |
 
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+There is no update route. In account mode, an edit creates the new version and
+then deletes the original. The server stamps the date, so the edited entry is
+dated "now". The UI says so in the edit dialog.

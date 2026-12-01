@@ -1,0 +1,191 @@
+/*
+ * Design tokens — single source of truth for color, type, space, radius,
+ * elevation and motion. Dark is the default theme; light is opt-in via
+ * <html data-theme="light">. See client/DESIGN_SYSTEM.md.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* ---- Surfaces (layered, darkest = page) ---- */
+  --bg: #08090b;
+  --surface-1: #0f1114;      /* panels */
+  --surface-2: #15181c;      /* raised rows, inputs */
+  --surface-3: #1c2026;      /* hover / pressed */
+  --surface-overlay: rgba(4, 5, 7, 0.72);
+
+  /* ---- Hairlines ---- */
+  --border: #22262d;
+  --border-strong: #2f343c;
+  --border-focus: #8ea2ff;
+
+  /* ---- Text (all >= 4.5:1 on --surface-1) ---- */
+  --text-1: #eceef1;
+  --text-2: #a7aeb9;
+  --text-3: #858d99;
+  --text-on-accent: #0a0b10;
+
+  /* ---- Interactive accent ---- */
+  --accent: #8ea2ff;
+  --accent-hover: #a6b5ff;
+  --accent-soft: rgba(142, 162, 255, 0.12);
+  --accent-line: rgba(142, 162, 255, 0.35);
+  --accent-selected: rgba(142, 162, 255, 0.22); /* chosen option (chips): clearly above hover */
+
+  /* ---- State tokens (always paired with an icon or label) ---- */
+  --success: #3fcf8e;
+  --success-soft: rgba(63, 207, 142, 0.12);
+  --warning: #f5b84b;
+  --warning-soft: rgba(245, 184, 75, 0.12);
+  --danger: #ff7a7a;
+  --danger-soft: rgba(255, 122, 122, 0.12);
+  --guest: #f5b84b;
+  --guest-soft: rgba(245, 184, 75, 0.08);
+
+  /* Server connection states */
+  --state-online: var(--success);
+  --state-waking: var(--warning);
+  --state-offline: var(--danger);
+  --state-checking: var(--text-3);
+
+  /* ---- Category identity (fixed order, never cycled) ----
+     Hues spaced so no two share a family (one green, one orange, one yellow,
+     one blue, one sky), with lightness varied so pairs stay apart under
+     deuteranopia / protanopia. Every value is >= 3:1 on --surface-1 (WCAG 1.4.11). */
+  --cat-1: #3d7fe6; /* Food & Dining   blue        4.8:1 */
+  --cat-2: #e0601f; /* Transport       vermilion   5.3:1 */
+  --cat-3: #00a383; /* Housing         teal-green  5.9:1 */
+  --cat-4: #e9cd3a; /* Utilities       yellow     11.9:1 */
+  --cat-5: #ff9ec4; /* Shopping        pink        9.9:1 */
+  --cat-6: #5ec8f2; /* Health          sky         9.9:1 */
+  --cat-7: #a58ff5; /* Entertainment   violet      7.1:1 */
+  --cat-other: #6b7280;
+
+  /* ---- Chart chrome ---- */
+  --chart-grid: #1f2329;
+  --chart-axis: #858d99;
+  --chart-bar: #8ea2ff;
+  --chart-bar-muted: #3a4256;
+
+  /* ---- Typography ---- */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --text-xs: 0.75rem;    /* 12 */
+  --text-sm: 0.8125rem;  /* 13 */
+  --text-md: 0.9375rem;  /* 15 */
+  --text-lg: 1.125rem;   /* 18 */
+  --text-xl: 1.5rem;     /* 24 */
+  --text-2xl: 2rem;      /* 32 */
+  --text-3xl: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+
+  --tracking-display: -0.03em;
+  --tracking-label: 0.08em;
+
+  /* ---- Space (4px grid) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --gutter: clamp(16px, 3vw, 32px);
+  --content-max: 1440px;
+
+  /* ---- Radii ---- */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* ---- Elevation (hairline + shadow, never shadow alone) ---- */
+  --elev-0: none;
+  --elev-1: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
+  --elev-2: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px rgba(0, 0, 0, 0.45);
+  --elev-3: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 64px rgba(0, 0, 0, 0.6);
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+
+  /* ---- Targets ---- */
+  --target-min: 44px;
+  --control-h: 44px;
+  --bottom-bar-h: 72px;
+
+  /* ---- Layers ---- */
+  --z-header: 20;
+  --z-bottom-bar: 30;
+  --z-overlay: 40;
+  --z-toast: 50;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f4f5f7;
+  --surface-1: #ffffff;
+  --surface-2: #f7f8fa;
+  --surface-3: #eef0f3;
+  --surface-overlay: rgba(15, 17, 20, 0.45);
+
+  --border: #e2e5ea;
+  --border-strong: #cfd4db;
+  --border-focus: #3b5bdb;
+
+  --text-1: #14171c;
+  --text-2: #4a515c;
+  --text-3: #626a76;
+  --text-on-accent: #ffffff;
+
+  --accent: #3b5bdb;
+  --accent-hover: #2f4bc4;
+  --accent-soft: rgba(59, 91, 219, 0.08);
+  --accent-line: rgba(59, 91, 219, 0.35);
+  --accent-selected: rgba(59, 91, 219, 0.14);
+
+  --success: #1a7f4e;
+  --success-soft: rgba(26, 127, 78, 0.1);
+  --warning: #9a6200;
+  --warning-soft: rgba(154, 98, 0, 0.1);
+  --danger: #c92a2a;
+  --danger-soft: rgba(201, 42, 42, 0.08);
+  --guest: #9a6200;
+  --guest-soft: rgba(245, 184, 75, 0.14);
+
+  /* Same hues, darkened so each is >= 3:1 on white. */
+  --cat-1: #2a62c9; /* 5.7:1 */
+  --cat-2: #a8380a; /* 6.5:1 */
+  --cat-3: #00705a; /* 6.1:1 */
+  --cat-4: #a88a00; /* 3.3:1 */
+  --cat-5: #d4558e; /* 3.8:1 */
+  --cat-6: #1b8cbf; /* 3.8:1 */
+  --cat-7: #7656e6; /* 5.0:1 */
+  --cat-other: #8a919c;
+
+  --chart-grid: #eceef2;
+  --chart-axis: #626a76;
+  --chart-bar: #3b5bdb;
+  --chart-bar-muted: #c5cdf5;
+
+  --elev-1: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --elev-2: 0 8px 24px rgba(16, 24, 40, 0.08);
+  --elev-3: 0 24px 64px rgba(16, 24, 40, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+  }
+}

@@ -1,0 +1,167 @@
+/* Printable monthly report. The app UI is hidden; .print-report is shown in
+   print-safe black on white regardless of the active theme. */
+
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 14mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  .no-print,
+  .app-header,
+  .guest-banner,
+  .bottom-bar,
+  .toast-region,
+  .modal-root,
+  .skip-link {
+    display: none !important;
+  }
+
+  .print-report {
+    display: block !important;
+    font-family: var(--font-sans);
+    font-size: 10.5pt;
+    line-height: 1.4;
+    color: #111;
+  }
+
+  .pr-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid #111;
+  }
+
+  .pr-eyebrow,
+  .pr-label {
+    font-size: 8pt;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #555;
+  }
+
+  .pr-title {
+    font-size: 22pt;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    margin: 2px 0;
+  }
+
+  .pr-scope,
+  .pr-meta {
+    font-size: 9pt;
+    color: #555;
+  }
+
+  .pr-meta {
+    text-align: right;
+  }
+
+  .pr-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 14px 0 18px;
+    border: 1px solid #ccc;
+  }
+
+  .pr-stats > div {
+    padding: 8px 10px;
+  }
+
+  .pr-stats > div + div {
+    border-left: 1px solid #ccc;
+  }
+
+  .pr-value {
+    margin-top: 2px;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 13pt;
+  }
+
+  /* Words (the top category) are set in the sans; mono is for figures only. */
+  .pr-value--text {
+    font-family: var(--font-sans);
+    font-weight: 600;
+  }
+
+  .pr-h2 {
+    margin: 16px 0 6px;
+    font-size: 11pt;
+    font-weight: 650;
+  }
+
+  .pr-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .pr-table th,
+  .pr-table td {
+    padding: 4px 6px;
+    border-bottom: 0.5pt solid #ddd;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .pr-table th {
+    font-size: 8pt;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #555;
+    border-bottom: 1pt solid #111;
+  }
+
+  .pr-table .num {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Every header is the same sans label, including the numeric columns. */
+  .pr-table th.num {
+    font-family: var(--font-sans);
+    font-variant-numeric: normal;
+  }
+
+  .pr-table .nowrap {
+    white-space: nowrap;
+  }
+
+  .pr-table tfoot td {
+    border-top: 1pt solid #111;
+    border-bottom: 0;
+    font-weight: 650;
+  }
+
+  .pr-table tr {
+    break-inside: avoid;
+  }
+
+  .pr-table thead {
+    display: table-header-group;
+  }
+
+  .pr-bar-col {
+    width: 35%;
+  }
+
+  .pr-bar {
+    display: block;
+    height: 8px;
+    background: #444;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
