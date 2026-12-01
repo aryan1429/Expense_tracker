@@ -2,7 +2,8 @@
 //   GET    /api/expenses          -> Expense[] (newest first)
 //   POST   /api/expenses/add      -> { message }   body { description, amount, category }
 //   DELETE /api/expenses/:id      -> 'Expense deleted.'
-//   GET    /api/test-direct       -> { status: 'OK' }  (unauthenticated, used as warm-up ping)
+//   GET    /api/google-auth-check -> { configured }  (unauthenticated, used as warm-up ping;
+//          /api/test-direct is registered before cors() on the server, so browsers block it)
 // Authorization is set globally on axios by AuthContext.
 import axios from 'axios';
 
@@ -78,8 +79,9 @@ export async function pingServer({ signal } = {}) {
   const onAbort = () => controller.abort();
   signal?.addEventListener('abort', onAbort);
   try {
-    const res = await fetch(`${API_BASE_URL}/api/test-direct`, { signal: controller.signal, cache: 'no-store' });
-    return res.ok;
+    const res = await fetch(`${API_BASE_URL}/api/google-auth-check`, { signal: controller.signal, cache: 'no-store' });
+    // Any HTTP answer means the dyno is awake; only network errors/timeouts mean it is still asleep.
+    return res.status > 0;
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener('abort', onAbort);
